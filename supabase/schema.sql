@@ -109,7 +109,7 @@ begin
   new.updated_at = now();
   return new;
 end;
-$$ language plpgsql;
+$$ language plpgsql set search_path = '';
 
 create trigger on_profile_updated
   before update on public.profiles
@@ -132,6 +132,9 @@ $$ language plpgsql security definer set search_path = '';
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute procedure public.handle_new_user();
+
+-- These only run as triggers, so nobody needs to call them through the API.
+revoke execute on function public.handle_updated_at(), public.handle_new_user() from public, anon, authenticated;
 
 -- API access. Row Level Security above still decides which rows each role can touch.
 grant usage on schema public to anon, authenticated;
